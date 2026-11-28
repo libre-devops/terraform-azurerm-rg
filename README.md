@@ -56,7 +56,7 @@ module "tags" {
 
 module "rg" {
   source  = "libre-devops/rg/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   resource_groups = [
     {
@@ -118,15 +118,15 @@ The Requirements, Providers, Inputs, Outputs, and Resources below are generated 
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.0, < 2.0.0 |
-| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 4.0.0, < 5.0.0 |
+| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 5.0.0, < 6.0.0 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | >= 4.0.0, < 5.0.0 |
+| ---- | ------- |
+| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | >= 5.0.0, < 6.0.0 |
 
 ## Modules
 
@@ -135,19 +135,19 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [azurerm_resource_group.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/resource_group) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_resource_groups"></a> [resource\_groups](#input\_resource\_groups) | Resource groups to create. Each entry takes a name and location, with optional tags, managed\_by,<br/>per-action timeouts, and a declared lock\_level. The list is keyed into a map by name for a stable<br/>for\_each.<br/><br/>lock\_level ("", "CanNotDelete", or "ReadOnly") is declared intent only: this module does NOT create<br/>the lock. A management lock is applied operationally (the terraform-azure action's lock-dance, or<br/>the `just azure-rg-lock` recipe) so a ReadOnly lock never races resources being deployed into the<br/>group. The level is surfaced on the lock\_levels output for that tooling to consume. | <pre>list(object({<br/>    name       = string<br/>    location   = string<br/>    tags       = optional(map(string), {})<br/>    lock_level = optional(string, "")<br/>    managed_by = optional(string, null)<br/>    timeouts = optional(object({<br/>      create = optional(string, "90m")<br/>      read   = optional(string, "5m")<br/>      update = optional(string, "90m")<br/>      delete = optional(string, "90m")<br/>    }), {})<br/>  }))</pre> | `[]` | no |
 
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_ids"></a> [ids](#output\_ids) | Map of resource group name to its id. |
 | <a name="output_locations"></a> [locations](#output\_locations) | Map of resource group name to its location. |
 | <a name="output_lock_levels"></a> [lock\_levels](#output\_lock\_levels) | Declared management lock level per resource group. Intent only: applied operationally by the action lock-dance or the just azure-rg-lock recipe, not by this module. |

@@ -55,8 +55,15 @@ jobs:
             ( cd "${d%/}" && tflint --init && tflint --recursive )
           done
 
+      # The trivyignores input is avoided on purpose: trivy-action concatenates the listed files
+      # into an extension-less temp file, and trivy decides the ignore-file format by extension,
+      # so a YAML waiver file silently stops matching. The TRIVY_IGNOREFILE env var hands trivy
+      # the file directly, extension intact. Trivy hard-fails when the file is missing, so the
+      # repo always carries at least the stub .trivyignore.yaml.
       - name: Trivy config scan (report CRITICAL to LOW, non-blocking)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_IGNOREFILE: .trivyignore.yaml
         with:
           scan-type: config
           scan-ref: .
@@ -65,6 +72,8 @@ jobs:
 
       - name: Trivy config gate (fail on HIGH or CRITICAL)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_IGNOREFILE: .trivyignore.yaml
         with:
           scan-type: config
           scan-ref: .
@@ -85,11 +94,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Plan and apply the minimal example
+      - name: Plan and apply the example stacks
         uses: libre-devops/terraform-azure@v1
         with:
           terraform-code-location: examples
-          terraform-stack-to-run-json: '["minimal"]'
+          terraform-stack-to-run-json: '["minimal","complete"]'
           run-terraform-plan: true
           run-terraform-apply: true
           arm-client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -102,12 +111,12 @@ jobs:
       # ALWAYS runs, even when the apply step failed: a partial apply must still be torn down
       # rather than left for a human to notice. A destroy against a half-applied or empty state
       # is safe (it removes whatever landed).
-      - name: Plan-destroy and destroy the minimal example
+      - name: Plan-destroy and destroy the example stacks
         if: ${{ always() }}
         uses: libre-devops/terraform-azure@v1
         with:
           terraform-code-location: examples
-          terraform-stack-to-run-json: '["minimal"]'
+          terraform-stack-to-run-json: '["minimal","complete"]'
           run-terraform-plan: false
           run-terraform-plan-destroy: true
           run-terraform-destroy: true
